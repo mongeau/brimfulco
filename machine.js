@@ -29,31 +29,58 @@
   const toggle = $(".sound");
   const Audio = window.AudioContext || window.webkitAudioContext;
   if (!Audio) toggle.hidden = true;
-  function whirr(duration) {
-    if (!sound || !Audio) return;
+  function unlockAudio() {
+    if (!sound || !Audio) return null;
     try {
       audio ??= new Audio();
     } catch {
       toggle.hidden = true;
-      return;
+      return null;
     }
-    audio.resume().catch(() => {});
-    const sample = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
-    const data = sample.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      const t = i / audio.sampleRate,
-        noise = Math.random() * 2 - 1;
-      const key = Math.exp(-t * 78) * (0.28 * noise + 0.48 * Math.sin(t * 820));
-      const roll = Math.max(0, Math.sin((t - 0.09) * 99)) ** 2;
-      const motor =
-        t < 0.09 ? 0 : (0.033 * noise + 0.035 * Math.sin(t * 2690) + 0.04 * Math.sin(t * 1100)) * roll;
-      data[i] = (key + motor) * Math.min(1, (duration - t) * 60);
-    }
-    const src = audio.createBufferSource();
-    src.buffer = sample;
-    src.connect(audio.destination);
-    src.start();
+    // iOS Safari: create + resume + play a silent buffer inside the gesture.
+    const resumed = audio.state === "running" ? Promise.resolve() : audio.resume();
+    try {
+      const silent = audio.createBufferSource();
+      silent.buffer = audio.createBuffer(1, 1, audio.sampleRate);
+      silent.connect(audio.destination);
+      silent.start(0);
+    } catch {}
+    return resumed.catch(() => {});
   }
+  function whirr(duration) {
+    const ready = unlockAudio();
+    if (!ready) return;
+    const play = () => {
+      if (!sound || !audio || audio.state === "closed") return;
+      const sample = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
+      const data = sample.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const t = i / audio.sampleRate,
+          noise = Math.random() * 2 - 1;
+        const key = Math.exp(-t * 55) * (0.5 * noise + 0.65 * Math.sin(t * 740));
+        const roll = Math.max(0, Math.sin((t - 0.09) * 99)) ** 2;
+        const motor =
+          t < 0.09
+            ? 0
+            : (0.16 * noise + 0.14 * Math.sin(t * 2690) + 0.18 * Math.sin(t * 1100) + 0.12 * Math.sin(t * 220)) *
+              roll;
+        data[i] = Math.max(-0.95, Math.min(0.95, (key + motor) * Math.min(1, (duration - t) * 60)));
+      }
+      const src = audio.createBufferSource();
+      src.buffer = sample;
+      const gain = audio.createGain();
+      gain.gain.value = 1.6;
+      const comp = audio.createDynamicsCompressor();
+      src.connect(gain).connect(comp).connect(audio.destination);
+      src.start(audio.currentTime + 0.01);
+    };
+    // Start only once running; scheduling into a suspended iOS context drops it.
+    if (audio.state === "running") play();
+    else ready.then(play);
+  }
+  // Unlock on press-down so the context is running before the click fires feed().
+  document.addEventListener("pointerdown", unlockAudio, { capture: true });
+  document.addEventListener("touchend", unlockAudio, { capture: true, passive: true });
   toggle.onclick = () => {
     try {
       audio ??= new Audio();
