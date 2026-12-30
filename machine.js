@@ -23,14 +23,20 @@
     if (!nav.contains(e.target) && !menu.contains(e.target)) setMenu(false);
   });
 
-  // A short mechanical clack and a flutter of motor noise, only by request.
+  // Sound defaults on; AudioContext unlocks on the first press (autoplay policy).
   let audio,
-    sound = false;
+    sound = true;
   const toggle = $(".sound");
   const Audio = window.AudioContext || window.webkitAudioContext;
   if (!Audio) toggle.hidden = true;
   function whirr(duration) {
-    if (!sound) return;
+    if (!sound || !Audio) return;
+    try {
+      audio ??= new Audio();
+    } catch {
+      toggle.hidden = true;
+      return;
+    }
     audio.resume().catch(() => {});
     const sample = audio.createBuffer(1, Math.ceil(audio.sampleRate * duration), audio.sampleRate);
     const data = sample.getChannelData(0);
@@ -59,7 +65,7 @@
     toggle.setAttribute("aria-pressed", sound);
     $("span.sound-label").textContent = sound ? "Sound on" : "Sound off";
     if (sound) whirr(0.07);
-    else {
+    else if (audio) {
       audio.close().catch(() => {});
       audio = null;
     }
