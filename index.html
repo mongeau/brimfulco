@@ -3,14 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brimful Co.</title>
-<meta name="description" content="Brimming with energy. Brimming with ideas.">
+<title>BRIMFUL CO. LLC</title>
+<meta name="description" content="BRIMFUL CO. LLC is a consumer product studio in Normandy Park, Washington, building bweep and Squadly.">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,-apple-system,sans-serif;background:#101014;color:#f5f1e8}
-main{text-align:center;padding:2rem}
-h1{font-size:clamp(3rem,12vw,8rem);letter-spacing:-.06em;margin:0}
-p{font-size:clamp(1.1rem,3vw,1.6rem);opacity:.78}
+:root{color-scheme:dark;--bg:#0d0f14;--panel:#161a22;--text:#f4f1e8;--muted:#a9b0bc;--blue:#2f7bff;--line:#293140}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at 80% 0,#17335f 0,transparent 34rem),var(--bg);color:var(--text)}
+main{width:min(1040px,calc(100% - 40px));margin:0 auto;padding:72px 0 56px}
+.eyebrow{color:#8db8ff;font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.8rem}
+h1{font-size:clamp(3.2rem,10vw,7.5rem);line-height:.92;letter-spacing:-.065em;margin:18px 0 22px}
+.lede{font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.45;color:#d8dde6;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:48px 0}
+.card{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:24px;padding:28px}
+.card h2{font-size:2rem;margin:0 0 10px;letter-spacing:-.04em}.card p{color:var(--muted);line-height:1.6;font-size:1.05rem}
+a{color:#8db8ff;text-decoration:none;font-weight:700}a:hover{text-decoration:underline}
+footer{border-top:1px solid var(--line);padding-top:28px;color:var(--muted);line-height:1.7}
+strong{color:var(--text)}
 </style>
 </head>
-<body><main><h1>Brimful Co.</h1><p>Brimming with energy. Brimming with ideas.</p></main></body>
+<body>
+<main>
+  <div class="eyebrow">Consumer product studio · Normandy Park, Washington</div>
+  <h1>BRIMFUL CO. LLC</h1>
+  <p class="lede">Brimming with energy. Brimming with ideas. We build playful consumer products that make staying close to your people feel simple, immediate, and fun.</p>
+  <section class="grid" aria-label="Products">
+    <article class="card">
+      <h2>bweep</h2>
+      <p>A 90s pager inspired walkie-talkie for Apple Watch and iPhone. Press, talk, done. Your people, one bweep away.</p>
+      <p><a href="https://bweep.app/">Visit bweep.app</a></p>
+    </article>
+    <article class="card">
+      <h2>Squadly</h2>
+      <p>A safer social space designed for kids and families, built around connection, creativity, and parental peace of mind.</p>
+      <p><a href="https://squadly.gg/">Visit squadly.gg</a></p>
+    </article>
+  </section>
+  <footer>
+    <strong>BRIMFUL CO. LLC</strong><br>
+    Normandy Park, WA<br>
+    Contact: <a href="mailto:mike@brimfulco.com">mike@brimfulco.com</a>
+  </footer>
+</main>
+</body>
 </html>
